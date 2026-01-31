@@ -1,36 +1,46 @@
 from fastapi import APIRouter, Request
 from fastapi.templating import Jinja2Templates
 import json
-
+import os
 from WebApp.BackEnd.auth_api.auth_api_router import list_with_tokens
 
 editor = APIRouter()
 templates = Jinja2Templates(directory="WebApp/FrontEnd/templates")
 
 @editor.get("/editor")
-async def editor_index(text: str, video_url: str, request: Request):
-    print(text)
+async def editor_index(request: Request, text: str = "New Clip", video_url: str = None):
     token = request.cookies.get("token")
-    with open("Data/clips_history.json", "r") as file:
-        print("OPEN FILE AS JSON")
-        clips = json.load(file)
-        user = " "
-
-    with open("Data/clips_history.json", "w") as file:
-        for x in list_with_tokens:
-            print(x["token"], token)
-            if str(x["token"]) == str(token):
-                user = x["user"]
-                print(f"User: {user.password} {user.id}, {user.email}")
-        clips_user = []
+    user_id = "guest"
+    
+    clips = {}
+    history_path = "Data/clips_history.json"
+    
+    if os.path.exists(history_path):
         try:
-            clips_user = clips[str(user.id)]
-            clips_user.append(video_url)
-        except KeyError:
-            print(KeyError)
-            clips_user = [video_url]
-        finally:
-            clips[user.id] = clips_user
-            json.dump(clips, file)
-            print("Json Dumped")
-    return templates.TemplateResponse("editor.html", {"request": request, "text": text})
+            with open(history_path, "r", encoding="utf-8") as file:
+                clips = json.load(file)
+        except:
+            clips = {}
+
+    for x in list_with_tokens:
+        if str(x["token"]) == str(token):
+            user_id = str(x["user"].id)
+            break
+
+    if video_url:
+        if user_id not in clips:
+            clips[user_id] = []
+        if video_url not in clips[user_id]:
+            clips[user_id].append(video_url)
+            try:
+                os.makedirs("Data", exist_ok=True)
+                with open(history_path, "w", encoding="utf-8") as file:
+                    json.dump(clips, file, indent=4, ensure_all_ascii=False)
+            except:
+                pass
+
+    return templates.TemplateResponse("editor.html", {
+        "request": request, 
+        "text": text, 
+        "video_url": video_url
+    })

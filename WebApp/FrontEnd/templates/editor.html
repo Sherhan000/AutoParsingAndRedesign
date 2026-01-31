@@ -1,10 +1,18 @@
 {% extends "base.html" %}
 
-
 {% block content %}
- <link rel="stylesheet" href="WebApp/FrontEnd/styles/editor.css?v1.0">
+<link rel="stylesheet" href="WebApp/FrontEnd/styles/editor.css?v1.0">
+
 <div class="editor-container">
-    <!-- Панель инструментов -->
+    {% if video_url %}
+    <div class="video-preview-container" style="margin-bottom: 20px; text-align: center;">
+        <video id="editorVideo" controls style="max-width: 100%; border-radius: 10px; box-shadow: 0 4px 15px rgba(0,0,0,0.3);">
+            <source src="{{ video_url }}" type="video/mp4">
+            Ваш браузер не поддерживает просмотр видео.
+        </video>
+    </div>
+    {% endif %}
+
     <div class="toolbar">
         <button data-command="copy" title="Копировать">⎘</button>
         <button data-command="selectAll" title="Выделить все">☰</button>
@@ -17,9 +25,8 @@
         <button data-command="justifyRight" title="По правому краю">▶</button>
     </div>
 
-    <!-- Область редактирования -->
     <div id="editor" class="editor-content" contenteditable="true" spellcheck="false">
-        {{ text }}
+        {% if text %}{{ text }}{% else %}Введите описание клипа...{% endif %}
     </div>
 </div>
 

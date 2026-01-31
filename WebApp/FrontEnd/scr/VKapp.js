@@ -103,11 +103,10 @@ const createResultItem = ({ title, url }) => {
         window.location.href = downloadUrl;
     });
 
-    // Обработчик на кнопку "Редактировать" — пока просто вывод в консоль
     const editButton = item.querySelector('.edit-button');
-    editButton.addEventListener('click', () => {
-        console.log('Редактировать видео:', url);
-        // Здесь можно потом добавить открытие модалки или формы
+    editButton.addEventListener('click', (event) => {
+        event.stopPropagation(); 
+        window.location.href = `/editor?url=${encodeURIComponent(url)}`;
     });
 
     return item;
